@@ -352,13 +352,16 @@ def build_geometry_for_ranges(
 	ranges: List[Dict],
 	fps: float,
 	frame_total: int,
-	save_path=GEOMETRY_PACK_PATH,
+	save_path='DEFAULT',
 ) -> Dict[str, np.ndarray]:
 	"""Step A4: Extract & temporally smooth geometry strictly for the included shot-list ranges."""
-	ensure_dirs()
+	p = cfg.paths
+	ensure_dirs(p)
+	if save_path == 'DEFAULT':
+		save_path = p.geometry_pack
 	t0 = time.perf_counter()
-	init_facefusion_state(cfg.source_path, cfg.target_path)
-	_, ref_data, _ = load_identity_pack()
+	init_facefusion_state(cfg.source_path, cfg.target_path, paths=p)
+	_, ref_data, _ = load_identity_pack(p)
 	ref_emb_norm = ref_data['embedding_norm'].astype(np.float32)
 
 	from facefusion import face_detector, face_landmarker, face_recognizer, video_manager

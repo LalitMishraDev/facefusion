@@ -1,26 +1,26 @@
 import json
 import time
-from typing import Dict, Tuple
+from typing import Dict, Optional, Tuple
 
 import numpy as np
 
 from .config import (
-	IDENTITY_JSON_PATH,
 	INSWAPPER_MODEL_PATH,
+	JobPaths,
 	PipelineConfig,
-	REFERENCE_NPZ_PATH,
-	SOURCE_NPZ_PATH,
 	ensure_dirs,
 	file_sha256,
 	init_facefusion_state,
+	resolve_job_paths,
 )
 
 
 def is_identity_pack_valid(cfg: PipelineConfig) -> bool:
-	if not (IDENTITY_JSON_PATH.exists() and SOURCE_NPZ_PATH.exists() and REFERENCE_NPZ_PATH.exists()):
+	p = cfg.paths
+	if not (p.identity_json.exists() and p.source_npz.exists() and p.reference_npz.exists()):
 		return False
 	try:
-		meta = json.loads(IDENTITY_JSON_PATH.read_text())
+		meta = json.loads(p.identity_json.read_text())
 		return (
 			meta.get('source_sha256') == file_sha256(cfg.source_path)
 			and meta.get('reference_sha256') == file_sha256(cfg.reference_path)
@@ -31,13 +31,14 @@ def is_identity_pack_valid(cfg: PipelineConfig) -> bool:
 
 
 def build_identity_pack(cfg: PipelineConfig, force: bool = False) -> Dict:
-	"""Step A1: Extract and cache source face + swapper tensor and reference embedding once."""
-	ensure_dirs()
+	"""Step A1: Extract and cache source face + swapper tensor and reference embedding once per job."""
+	p = cfg.paths
+	ensure_dirs(p)
 	if not force and is_identity_pack_valid(cfg):
-		return json.loads(IDENTITY_JSON_PATH.read_text())
+		return json.loads(p.identity_json.read_text())
 
 	t0 = time.perf_counter()
-	init_facefusion_state(cfg.source_path, cfg.target_path)
+	init_facefusion_state(cfg.source_path, cfg.target_path, paths=p)
 
 	from facefusion import face_detector, face_landmarker, face_recognizer
 	from facefusion.face_creator import get_one_face, get_static_faces
@@ -63,7 +64,6 @@ def build_identity_pack(cfg: PipelineConfig, force: bool = False) -> Dict:
 	if ref_face is None:
 		raise SystemExit(f'No face detected in reference image: {cfg.reference_path}')
 
-	# Precompute the inswapper_128_fp16 source embedding tensor once (FR-1.2)
 	model_initializer = get_static_model_initializer(str(INSWAPPER_MODEL_PATH))
 	src_emb = source_face.embedding.reshape((1, -1)).astype(np.float32)
 	inswapper_source_embedding = (np.dot(src_emb, model_initializer) / np.linalg.norm(src_emb)).astype(np.float32)
@@ -73,7 +73,7 @@ def build_identity_pack(cfg: PipelineConfig, force: bool = False) -> Dict:
 	rb = ref_face.bounding_box.astype(np.float32)
 
 	np.savez_compressed(
-		SOURCE_NPZ_PATH,
+		p.source_npz,
 		crop=source_crop,
 		bounding_box=sb,
 		landmark_5=source_face.landmark_set['5/68'].astype(np.float32),
@@ -84,7 +84,7 @@ def build_identity_pack(cfg: PipelineConfig, force: bool = False) -> Dict:
 	)
 
 	np.savez_compressed(
-		REFERENCE_NPZ_PATH,
+		p.reference_npz,
 		bounding_box=rb,
 		landmark_5=ref_face.landmark_set['5/68'].astype(np.float32),
 		embedding=ref_face.embedding.astype(np.float32),
@@ -93,6 +93,7 @@ def build_identity_pack(cfg: PipelineConfig, force: bool = False) -> Dict:
 
 	elapsed = round(time.perf_counter() - t0, 3)
 	meta = {
+		'job_name': cfg.job_name or 'default',
 		'source_path': str(cfg.source_path),
 		'source_sha256': file_sha256(cfg.source_path),
 		'source_image_size': [int(source_img.shape[1]), int(source_img.shape[0])],
@@ -106,14 +107,15 @@ def build_identity_pack(cfg: PipelineConfig, force: bool = False) -> Dict:
 		'swapper_model': INSWAPPER_MODEL_PATH.name,
 		'elapsed_sec': elapsed,
 	}
-	IDENTITY_JSON_PATH.write_text(json.dumps(meta, indent=2) + '\n')
+	p.identity_json.write_text(json.dumps(meta, indent=2) + '\n')
 	return meta
 
 
-def load_identity_pack() -> Tuple[Dict[str, np.ndarray], Dict[str, np.ndarray], Dict]:
-	source_data = dict(np.load(SOURCE_NPZ_PATH))
-	ref_data = dict(np.load(REFERENCE_NPZ_PATH))
-	meta = json.loads(IDENTITY_JSON_PATH.read_text())
+def load_identity_pack(paths: Optional[JobPaths] = None) -> Tuple[Dict[str, np.ndarray], Dict[str, np.ndarray], Dict]:
+	p = paths or resolve_job_paths(None)
+	source_data = dict(np.load(p.source_npz))
+	ref_data = dict(np.load(p.reference_npz))
+	meta = json.loads(p.identity_json.read_text())
 	return source_data, ref_data, meta
 
 

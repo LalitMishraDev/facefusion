@@ -11,12 +11,10 @@ from typing import Dict, List, Optional, Tuple
 import numpy as np
 
 from .config import (
-	CHECKPOINT_PATH,
-	GEOMETRY_PACK_PATH,
-	OUTPUT_DIR,
 	PipelineConfig,
 	ensure_dirs,
 	init_facefusion_state,
+	resolve_auto_bitrate,
 )
 from .engine import FixedPairSwapEngine, StageTimers
 from .geometry import build_geometry_for_ranges, load_geometry_lookup
@@ -91,9 +89,10 @@ def run_segment_encode(
 	engines: Optional[List[FixedPairSwapEngine]] = None,
 ) -> Dict:
 	"""Single-pass bounded-queue VideoToolbox decode -> swap included / passthrough absent -> encode."""
-	ensure_dirs()
+	ensure_dirs(cfg.paths)
 	width, height = resolution
 	frame_bytes = width * height * 3
+	bitrate = resolve_auto_bitrate(cfg.target_path, cfg.video_bitrate, width, height)
 
 	if engines is None:
 		n_workers = max(1, cfg.workers)
@@ -104,14 +103,14 @@ def run_segment_encode(
 	timers = StageTimers()
 	t_wall_start = time.perf_counter()
 
-	# Bounded queues (8-16 frames -> ~10 MB RAM total for 640x360 BGR)
+	# Bounded queues (8-12 frames -> ~10-75 MB RAM depending on resolution)
 	decode_q: Queue = Queue(maxsize=12)
 	encode_q: Queue = Queue(maxsize=12)
 	errors: List[BaseException] = []
 
 	decoder = _spawn_videotoolbox_decoder(cfg.target_path)
 	tmp_video_only = output_path.with_suffix('.video_only.mp4')
-	encoder = _spawn_videotoolbox_encoder(tmp_video_only, width, height, fps_rational, cfg.video_bitrate)
+	encoder = _spawn_videotoolbox_encoder(tmp_video_only, width, height, fps_rational, bitrate)
 
 	def decoder_thread():
 		try:
@@ -247,26 +246,30 @@ def run_segment_encode(
 	stats['workers'] = n_workers
 	stats['use_occlusion'] = cfg.use_occlusion
 	stats['weight'] = cfg.swapper_weight
+	stats['bitrate'] = bitrate
+	stats['resolution'] = [width, height]
 	return stats
 
 
 def run_slice_validation(cfg: PipelineConfig, seconds: float = 30.0, output_path: Optional[Path] = None) -> Dict:
-	"""Step 4: Run a real 30-second included slice with full One-Euro smoothing + quality fixes + audio copy."""
-	ensure_dirs()
-	init_facefusion_state(cfg.source_path, cfg.target_path)
-	shot_list = load_shot_list()
+	"""Step 4: Run a real N-second included slice with full One-Euro smoothing + quality fixes + audio copy."""
+	p = cfg.paths
+	ensure_dirs(p)
+	init_facefusion_state(cfg.source_path, cfg.target_path, paths=p)
+	shot_list = load_shot_list(p)
 	fps = float(shot_list['fps'])
 	fps_rational = shot_list['fps_rational']
 	resolution = tuple(shot_list['resolution'])
 	frame_total = int(shot_list['frame_count'])
 
-	# Pick the longest contiguous range so the 30s slice tests sustained face stability & real swap FPS
+	if not shot_list['ranges']:
+		raise SystemExit('Shot list has 0 included ranges. Check reference image or raise --threshold.')
+
 	longest = max(shot_list['ranges'], key=lambda r: r['frame_count'])
-	slice_len = int(round(seconds * fps))
+	slice_len = min(frame_total, int(round(seconds * fps)))
 	start_frame = longest['start']
 	end_frame = min(frame_total - 1, start_frame + slice_len - 1)
 
-	# Gather shot-list ranges overlapping [start_frame, end_frame]
 	slice_ranges = []
 	for r in shot_list['ranges']:
 		s = max(r['start'], start_frame)
@@ -276,7 +279,6 @@ def run_slice_validation(cfg: PipelineConfig, seconds: float = 30.0, output_path
 
 	print(f'Slice window: frames {start_frame}..{end_frame} ({end_frame-start_frame+1} frames, {seconds:.1f}s) covering {len(slice_ranges)} range(s)', flush=True)
 
-	# Build smoothed geometry pack for just this slice (in memory, fast ~25s)
 	pack = build_geometry_for_ranges(cfg, slice_ranges, fps, frame_total, save_path=None)
 	geom_lookup = {}
 	for i in range(len(pack['frame_indices'])):
@@ -291,7 +293,7 @@ def run_slice_validation(cfg: PipelineConfig, seconds: float = 30.0, output_path
 		}
 
 	if output_path is None:
-		output_path = OUTPUT_DIR / f'preview_slice_{int(seconds)}s.mp4'
+		output_path = p.output_dir / f'preview_slice_{int(seconds)}s.mp4'
 
 	stats = run_segment_encode(
 		cfg=cfg,
@@ -305,7 +307,6 @@ def run_slice_validation(cfg: PipelineConfig, seconds: float = 30.0, output_path
 		with_audio=True,
 	)
 
-	# Extrapolate exact full-video ETA from measured slice swap FPS
 	swap_fps = stats['effective_swap_fps']
 	inc_total = shot_list['included_frames']
 	if swap_fps > 0:
@@ -320,26 +321,26 @@ def run_full_encode(
 	chunk_frames: int = 7500,
 	resume: bool = True,
 ) -> Dict:
-	"""Step C: Full 28,388-frame single-pass VideoToolbox encode with chunk checkpointing + exact AAC copy."""
-	ensure_dirs()
-	init_facefusion_state(cfg.source_path, cfg.target_path)
-	shot_list = load_shot_list()
+	"""Step C: Full single-pass VideoToolbox encode with chunk checkpointing + exact AAC copy."""
+	p = cfg.paths
+	ensure_dirs(p)
+	init_facefusion_state(cfg.source_path, cfg.target_path, paths=p)
+	shot_list = load_shot_list(p)
 	fps = float(shot_list['fps'])
 	fps_rational = shot_list['fps_rational']
 	resolution = tuple(shot_list['resolution'])
 	frame_total = int(shot_list['frame_count'])
 
-	if not GEOMETRY_PACK_PATH.exists():
+	if not p.geometry_pack.exists():
 		print('Geometry pack missing — building A4 smoothed geometry pack first...', flush=True)
-		build_geometry_for_ranges(cfg, shot_list['ranges'], fps, frame_total, save_path=GEOMETRY_PACK_PATH)
+		build_geometry_for_ranges(cfg, shot_list['ranges'], fps, frame_total, save_path=p.geometry_pack)
 
-	geom_lookup = load_geometry_lookup(GEOMETRY_PACK_PATH)
+	geom_lookup = load_geometry_lookup(p.geometry_pack)
 
 	if output_path is None:
-		output_path = OUTPUT_DIR / 'final_swapped.mp4'
+		output_path = p.output_dir / 'final_swapped.mp4'
 
-	# Build resumable chunk boundaries aligned outside ranges where possible
-	chunks_dir = OUTPUT_DIR / 'chunks'
+	chunks_dir = p.output_dir / 'chunks'
 	chunks_dir.mkdir(parents=True, exist_ok=True)
 	segments: List[Tuple[int, int]] = []
 	cur = 0
@@ -349,9 +350,9 @@ def run_full_encode(
 		cur = nxt + 1
 
 	checkpoint = {}
-	if resume and CHECKPOINT_PATH.exists():
+	if resume and p.checkpoint.exists():
 		try:
-			checkpoint = json.loads(CHECKPOINT_PATH.read_text())
+			checkpoint = json.loads(p.checkpoint.read_text())
 		except Exception:
 			checkpoint = {}
 
@@ -385,11 +386,10 @@ def run_full_encode(
 		)
 		seg_stats.append(st)
 		checkpoint[key] = 'done'
-		CHECKPOINT_PATH.write_text(json.dumps(checkpoint, indent=2) + '\n')
+		p.checkpoint.write_text(json.dumps(checkpoint, indent=2) + '\n')
 
-	# Concatenate video-only segments with stream copy, then mux original AAC audio once
 	concat_list = chunks_dir / 'concat.txt'
-	concat_list.write_text('\n'.join(f"file '{p.resolve()}'" for p in seg_files) + '\n')
+	concat_list.write_text('\n'.join(f"file '{seg_p.resolve()}'" for seg_p in seg_files) + '\n')
 	merged_video = chunks_dir / 'merged_video_only.mp4'
 	subprocess.run(
 		['ffmpeg', '-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', str(concat_list), '-c', 'copy', str(merged_video)],
@@ -400,7 +400,9 @@ def run_full_encode(
 
 	total_wall = time.perf_counter() - t_all
 	return {
+		'job_name': cfg.job_name or 'default',
 		'output_path': str(output_path),
+		'resolution': list(resolution),
 		'frame_total': frame_total,
 		'included_frames': shot_list['included_frames'],
 		'total_wall_sec': round(total_wall, 2),

@@ -216,7 +216,7 @@ class FixedPairSwapEngine:
 		self.std = float(self.spec['std'])
 		self.weight = cfg.swapper_weight if weight_override is None else weight_override
 
-		source_data, ref_data, _ = load_identity_pack()
+		source_data, ref_data, _ = load_identity_pack(cfg.paths)
 		self.ref_emb = ref_data['embedding'].astype(np.float32)
 		if self.model_type == 'hyperswap':
 			self.base_source_emb = source_data['embedding_norm'].reshape(1, -1).astype(np.float32)
