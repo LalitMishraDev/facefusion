@@ -1,0 +1,185 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1090" width="1200" height="1090" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#DC2626"/>
+    </marker>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="110%">
+      <feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#0F172A" flood-opacity="0.06"/>
+    </filter>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1200" height="1090" fill="#F8FAFC"/>
+
+  <!-- Header -->
+  <rect x="30" y="20" width="1140" height="72" rx="12" fill="#0F172A"/>
+  <text x="54" y="51" font-size="21" font-weight="700" fill="#FFFFFF">FaceFusion 3.9.2 — Current Face-Swap Pipeline &amp; Bottleneck Map</text>
+  <text x="54" y="75" font-size="13" fill="#CBD5E1">Visual flow of face_swapper (workflows/image_to_video.py → to_video.py → workflows/core.py → face_swapper/core.py)</text>
+
+  <!-- Legend -->
+  <rect x="750" y="34" width="16" height="16" rx="4" fill="#EFF6FF" stroke="#3B82F6" stroke-width="2"/>
+  <text x="774" y="47" font-size="12" fill="#E2E8F0">Standard Step</text>
+  <rect x="875" y="34" width="16" height="16" rx="4" fill="#FEF2F2" stroke="#DC2626" stroke-width="2"/>
+  <text x="899" y="47" font-size="12" fill="#FCA5A5">Speed Bottleneck</text>
+  <rect x="1020" y="34" width="16" height="16" rx="4" fill="#FFFBEB" stroke="#D97706" stroke-width="2"/>
+  <text x="1044" y="47" font-size="12" fill="#FCD34D">Quality Defect</text>
+
+  <!-- GROUP 1: ONE-TIME STARTUP -->
+  <rect x="30" y="108" width="1140" height="122" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+  <rect x="46" y="118" width="215" height="24" rx="6" fill="#E2E8F0"/>
+  <text x="58" y="134" font-size="12" font-weight="700" fill="#1E293B">1. ONE-TIME STARTUP &amp; SETUP</text>
+
+  <rect x="52" y="152" width="245" height="62" rx="8" fill="#EFF6FF" stroke="#3B82F6" stroke-width="1.8" filter="url(#shadow)"/>
+  <text x="174" y="177" text-anchor="middle" font-size="13" font-weight="700" fill="#1E3A8A">CLI / UI Entry</text>
+  <text x="174" y="197" text-anchor="middle" font-size="11.5" fill="#334155">facefusion.py → core.cli() &amp; args</text>
+
+  <rect x="332" y="152" width="245" height="62" rx="8" fill="#EFF6FF" stroke="#3B82F6" stroke-width="1.8" filter="url(#shadow)"/>
+  <text x="454" y="177" text-anchor="middle" font-size="13" font-weight="700" fill="#1E3A8A">pre_process('output')</text>
+  <text x="454" y="197" text-anchor="middle" font-size="11.5" fill="#334155">Model hash checks &amp; source validation</text>
+
+  <rect x="612" y="152" width="255" height="62" rx="8" fill="#FEF2F2" stroke="#DC2626" stroke-width="2" filter="url(#shadow)"/>
+  <text x="739" y="177" text-anchor="middle" font-size="13" font-weight="700" fill="#991B1B">analyse_video() [Slow]</text>
+  <text x="739" y="197" text-anchor="middle" font-size="11.5" fill="#7F1D1D">content_analyser scans fixed target</text>
+
+  <rect x="902" y="152" width="246" height="62" rx="8" fill="#EFF6FF" stroke="#3B82F6" stroke-width="1.8" filter="url(#shadow)"/>
+  <text x="1025" y="177" text-anchor="middle" font-size="13" font-weight="700" fill="#1E3A8A">setup() &amp; Strategy Branch</text>
+  <text x="1025" y="197" text-anchor="middle" font-size="11.5" fill="#334155">disk (extract PNGs) vs memory</text>
+
+  <line x1="297" y1="183" x2="332" y2="183" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="577" y1="183" x2="612" y2="183" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="867" y1="183" x2="902" y2="183" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Arrow from Group 1 to Group 2 -->
+  <line x1="1025" y1="214" x2="1025" y2="238" stroke="#475569" stroke-width="2"/>
+  <line x1="1025" y1="238" x2="174" y2="238" stroke="#475569" stroke-width="2"/>
+  <line x1="174" y1="238" x2="174" y2="296" stroke="#DC2626" stroke-width="2.2" marker-end="url(#arrow-red)"/>
+
+  <!-- GROUP 2: PER-FRAME HOT LOOP -->
+  <rect x="30" y="250" width="1140" height="665" rx="12" fill="#FFFFFF" stroke="#DC2626" stroke-width="2" stroke-dasharray="7 4"/>
+  <rect x="46" y="260" width="490" height="24" rx="6" fill="#FEE2E2"/>
+  <text x="58" y="276" font-size="12" font-weight="700" fill="#991B1B">2. PER-FRAME HOT LOOP — REPEATED ~22,500–27,000 TIMES (15-MIN VIDEO)</text>
+
+  <!-- Row A -->
+  <rect x="52" y="298" width="335" height="64" rx="8" fill="#FEF2F2" stroke="#DC2626" stroke-width="2" filter="url(#shadow)"/>
+  <text x="219" y="323" text-anchor="middle" font-size="13" font-weight="700" fill="#991B1B">process_temp_frame() Input Read</text>
+  <text x="219" y="343" text-anchor="middle" font-size="11.5" fill="#7F1D1D">Reads source_paths &amp; reference frame EVERY frame</text>
+
+  <rect x="422" y="298" width="350" height="64" rx="8" fill="#EFF6FF" stroke="#3B82F6" stroke-width="1.8" filter="url(#shadow)"/>
+  <text x="597" y="323" text-anchor="middle" font-size="13" font-weight="700" fill="#1E3A8A">Mask &amp; Unused Audio Checks</text>
+  <text x="597" y="343" text-anchor="middle" font-size="11.5" fill="#334155">extract_vision_mask() + audio/voice frame calls</text>
+
+  <rect x="807" y="298" width="341" height="64" rx="8" fill="#EFF6FF" stroke="#3B82F6" stroke-width="1.8" filter="url(#shadow)"/>
+  <text x="977" y="323" text-anchor="middle" font-size="13" font-weight="700" fill="#1E3A8A">face_swapper.process_frame()</text>
+  <text x="977" y="343" text-anchor="middle" font-size="11.5" fill="#334155">Dispatches source extraction + target selection</text>
+
+  <line x1="387" y1="330" x2="422" y2="330" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="772" y1="330" x2="807" y2="330" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Branch arrows down from process_frame to Row B -->
+  <line x1="977" y1="362" x2="977" y2="384" stroke="#475569" stroke-width="2"/>
+  <line x1="305" y1="384" x2="977" y2="384" stroke="#475569" stroke-width="2"/>
+  <line x1="305" y1="384" x2="305" y2="404" stroke="#DC2626" stroke-width="2" marker-end="url(#arrow-red)"/>
+  <line x1="860" y1="384" x2="860" y2="404" stroke="#DC2626" stroke-width="2" marker-end="url(#arrow-red)"/>
+
+  <!-- Row B: Source vs Target -->
+  <rect x="52" y="406" width="505" height="72" rx="8" fill="#FEF2F2" stroke="#DC2626" stroke-width="2" filter="url(#shadow)"/>
+  <text x="304" y="431" text-anchor="middle" font-size="13" font-weight="700" fill="#991B1B">Source: extract_source_face() [Redundant]</text>
+  <text x="304" y="451" text-anchor="middle" font-size="11.5" fill="#7F1D1D">Re-runs get_static_faces() + average_face_identity() every frame</text>
+  <text x="304" y="467" text-anchor="middle" font-size="11" fill="#991B1B">Even though the project SOURCE is fixed</text>
+
+  <rect x="592" y="406" width="556" height="72" rx="8" fill="#FEF2F2" stroke="#DC2626" stroke-width="2" filter="url(#shadow)"/>
+  <text x="870" y="431" text-anchor="middle" font-size="13" font-weight="700" fill="#991B1B">Target: select_faces() (face_tracker_score = 0.0 default)</text>
+  <text x="870" y="451" text-anchor="middle" font-size="11.5" fill="#7F1D1D">Per-frame face_detector + face_landmarker (5/68) + face_recognizer + filter</text>
+  <text x="870" y="467" text-anchor="middle" font-size="11" fill="#D97706" font-weight="600">No tracking or target cache → slow &amp; causes frame-to-frame jitter</text>
+
+  <!-- Row B -> Row C -->
+  <line x1="304" y1="478" x2="304" y2="520" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="870" y1="478" x2="870" y2="520" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Row C: Warp & Masks -->
+  <rect x="52" y="522" width="505" height="76" rx="8" fill="#FFFBEB" stroke="#D97706" stroke-width="2" filter="url(#shadow)"/>
+  <text x="304" y="547" text-anchor="middle" font-size="13" font-weight="700" fill="#92400E">warp_face_by_face_landmark_5() [Defect: Wobbly 60%]</text>
+  <text x="304" y="567" text-anchor="middle" font-size="11.5" fill="#78350F">cv2.estimateAffinePartial2D from 5 unsmoothed landmarks (RANSAC)</text>
+  <text x="304" y="584" text-anchor="middle" font-size="11" fill="#B45309">360p landmark jitter → visible wobble &amp; unstable alignment</text>
+
+  <rect x="592" y="522" width="556" height="76" rx="8" fill="#EFF6FF" stroke="#3B82F6" stroke-width="1.8" filter="url(#shadow)"/>
+  <text x="870" y="547" text-anchor="middle" font-size="13" font-weight="700" fill="#1E3A8A">Crop Masks &amp; Pixel Boost Prep</text>
+  <text x="870" y="567" text-anchor="middle" font-size="11.5" fill="#334155">create_box_mask / occlusion_mask → implode_pixel_boost()</text>
+  <text x="870" y="584" text-anchor="middle" font-size="11" fill="#475569">prepare_crop_frame() (BGR → RGB, mean/std normalization)</text>
+
+  <line x1="557" y1="560" x2="592" y2="560" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Row C -> Row D -->
+  <line x1="870" y1="598" x2="870" y2="620" stroke="#475569" stroke-width="2"/>
+  <line x1="219" y1="620" x2="870" y2="620" stroke="#475569" stroke-width="2"/>
+  <line x1="219" y1="620" x2="219" y2="640" stroke="#DC2626" stroke-width="2" marker-end="url(#arrow-red)"/>
+
+  <!-- Row D: forward_swap_face -->
+  <rect x="52" y="642" width="340" height="78" rx="8" fill="#FEF2F2" stroke="#DC2626" stroke-width="2" filter="url(#shadow)"/>
+  <text x="222" y="667" text-anchor="middle" font-size="13" font-weight="700" fill="#991B1B">prepare_source_embedding()</text>
+  <text x="222" y="687" text-anchor="middle" font-size="11.5" fill="#7F1D1D">Recomputes dot(initializer) / converter</text>
+  <text x="222" y="704" text-anchor="middle" font-size="11" fill="#991B1B">+ balance_source_embedding() every frame</text>
+
+  <rect x="427" y="642" width="345" height="78" rx="8" fill="#FEF2F2" stroke="#DC2626" stroke-width="2" filter="url(#shadow)"/>
+  <text x="599" y="667" text-anchor="middle" font-size="13" font-weight="700" fill="#991B1B">conditional_thread_semaphore()</text>
+  <text x="599" y="687" text-anchor="middle" font-size="11.5" fill="#7F1D1D">Serializes ONNX session execution</text>
+  <text x="599" y="704" text-anchor="middle" font-size="11" fill="#991B1B">Single-frame inference (no batching)</text>
+
+  <rect x="807" y="642" width="341" height="78" rx="8" fill="#FFFBEB" stroke="#D97706" stroke-width="2" filter="url(#shadow)"/>
+  <text x="977" y="667" text-anchor="middle" font-size="13" font-weight="700" fill="#92400E">face_swapper.run() [ONNX]</text>
+  <text x="977" y="687" text-anchor="middle" font-size="11.5" fill="#78350F">Generates crop with source eye/nose/lip sizes</text>
+  <text x="977" y="704" text-anchor="middle" font-size="11" fill="#B45309">Low-res/blurry frames → CARTOONISH (10%)</text>
+
+  <line x1="392" y1="681" x2="427" y2="681" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="772" y1="681" x2="807" y2="681" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Row D -> Row E -->
+  <line x1="977" y1="720" x2="977" y2="744" stroke="#475569" stroke-width="2"/>
+  <line x1="304" y1="744" x2="977" y2="744" stroke="#475569" stroke-width="2"/>
+  <line x1="304" y1="744" x2="304" y2="764" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Row E: Paste Back -->
+  <rect x="52" y="766" width="505" height="78" rx="8" fill="#EFF6FF" stroke="#3B82F6" stroke-width="1.8" filter="url(#shadow)"/>
+  <text x="304" y="791" text-anchor="middle" font-size="13" font-weight="700" fill="#1E3A8A">normalize_crop_frame() &amp; Final Masks</text>
+  <text x="304" y="811" text-anchor="middle" font-size="11.5" fill="#334155">explode_pixel_boost() + area/region masks → minimum.reduce</text>
+  <text x="304" y="828" text-anchor="middle" font-size="11" fill="#475569">Prepares swapped crop &amp; mask for inverse warp</text>
+
+  <rect x="592" y="766" width="556" height="78" rx="8" fill="#FFFBEB" stroke="#D97706" stroke-width="2" filter="url(#shadow)"/>
+  <text x="870" y="791" text-anchor="middle" font-size="13" font-weight="700" fill="#92400E">paste_back() [Defects: Skin Mismatch &amp; Proportions]</text>
+  <text x="870" y="811" text-anchor="middle" font-size="11.5" fill="#78350F">invertAffineTransform + raw alpha blend (NO color/LAB transfer)</text>
+  <text x="870" y="828" text-anchor="middle" font-size="11" fill="#B45309">Overwrites target face without tone match or 68-pt geometry lock</text>
+
+  <line x1="557" y1="805" x2="592" y2="805" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Loop back annotation -->
+  <path d="M 1148 805 L 1160 805 L 1160 330 L 1148 330" fill="none" stroke="#DC2626" stroke-width="1.8" stroke-dasharray="4 3"/>
+  <text x="1153" y="568" text-anchor="middle" font-size="11" font-weight="700" fill="#DC2626" transform="rotate(-90 1153 568)">NEXT FRAME LOOP (×25,000+)</text>
+
+  <!-- Output from Group 2 to Group 3 -->
+  <line x1="870" y1="844" x2="870" y2="890" stroke="#475569" stroke-width="2"/>
+  <line x1="222" y1="890" x2="870" y2="890" stroke="#475569" stroke-width="2"/>
+  <line x1="222" y1="890" x2="222" y2="958" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- GROUP 3: FINALIZE -->
+  <rect x="30" y="928" width="1140" height="132" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+  <rect x="46" y="938" width="235" height="24" rx="6" fill="#E2E8F0"/>
+  <text x="58" y="954" font-size="12" font-weight="700" fill="#1E293B">3. MERGE, AUDIO &amp; FINALIZATION</text>
+
+  <rect x="52" y="972" width="340" height="66" rx="8" fill="#FEF2F2" stroke="#DC2626" stroke-width="2" filter="url(#shadow)"/>
+  <text x="222" y="998" text-anchor="middle" font-size="13" font-weight="700" fill="#991B1B">merge_frames() [If disk strategy]</text>
+  <text x="222" y="1018" text-anchor="middle" font-size="11.5" fill="#7F1D1D">Reads ~25,000 temp frames &amp; encodes via FFmpeg</text>
+
+  <rect x="427" y="972" width="345" height="66" rx="8" fill="#EFF6FF" stroke="#3B82F6" stroke-width="1.8" filter="url(#shadow)"/>
+  <text x="599" y="998" text-anchor="middle" font-size="13" font-weight="700" fill="#1E3A8A">post_process() &amp; restore_audio()</text>
+  <text x="599" y="1018" text-anchor="middle" font-size="11.5" fill="#334155">Clears caches/pools + muxes original audio</text>
+
+  <rect x="807" y="972" width="341" height="66" rx="8" fill="#EFF6FF" stroke="#3B82F6" stroke-width="1.8" filter="url(#shadow)"/>
+  <text x="977" y="998" text-anchor="middle" font-size="13" font-weight="700" fill="#1E3A8A">finalize_video() &amp; clear()</text>
+  <text x="977" y="1018" text-anchor="middle" font-size="11.5" fill="#334155">Moves output video &amp; cleans temp directory</text>
+
+  <line x1="392" y1="1005" x2="427" y2="1005" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="772" y1="1005" x2="807" y2="1005" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+</svg>

@@ -1,0 +1,141 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 760" width="1180" height="760" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#DC2626"/>
+    </marker>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="110%">
+      <feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#0F172A" flood-opacity="0.06"/>
+    </filter>
+  </defs>
+
+  <rect width="1180" height="760" fill="#F8FAFC"/>
+
+  <!-- Header -->
+  <rect x="28" y="18" width="1124" height="68" rx="12" fill="#0F172A"/>
+  <text x="50" y="48" font-size="20" font-weight="700" fill="#FFFFFF">End-to-End Video Pipeline Flow (CLI / UI → Final Output)</text>
+  <text x="50" y="70" font-size="12.5" fill="#CBD5E1">facefusion.py → core.py → workflows/image_to_video.py → workflows/to_video.py</text>
+
+  <rect x="820" y="34" width="14" height="14" rx="3" fill="#EFF6FF" stroke="#3B82F6" stroke-width="2"/>
+  <text x="842" y="46" font-size="12" fill="#E2E8F0">Standard Step</text>
+  <rect x="960" y="34" width="14" height="14" rx="3" fill="#FEF2F2" stroke="#DC2626" stroke-width="2"/>
+  <text x="982" y="46" font-size="12" fill="#FCA5A5">Bottleneck / Heavy I/O</text>
+
+  <!-- Stage 1: Startup & Validation -->
+  <rect x="28" y="104" width="1124" height="196" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+  <rect x="44" y="114" width="230" height="22" rx="6" fill="#E2E8F0"/>
+  <text x="54" y="129" font-size="11.5" font-weight="700" fill="#1E293B">STAGE 1 · STARTUP &amp; PRE-CHECKS</text>
+
+  <rect x="48" y="148" width="245" height="58" rx="8" fill="#EFF6FF" stroke="#3B82F6" stroke-width="1.8" filter="url(#shadow)"/>
+  <text x="170" y="172" text-anchor="middle" font-size="13" font-weight="700" fill="#1E3A8A">1. CLI / UI Entry</text>
+  <text x="170" y="191" text-anchor="middle" font-size="11.5" fill="#334155">facefusion.py → core.cli()</text>
+
+  <rect x="325" y="148" width="250" height="58" rx="8" fill="#EFF6FF" stroke="#3B82F6" stroke-width="1.8" filter="url(#shadow)"/>
+  <text x="450" y="172" text-anchor="middle" font-size="13" font-weight="700" fill="#1E3A8A">2. Args &amp; State Setup</text>
+  <text x="450" y="191" text-anchor="middle" font-size="11.5" fill="#334155">pre_check() + apply_args() → state_manager</text>
+
+  <rect x="607" y="148" width="250" height="58" rx="8" fill="#EFF6FF" stroke="#3B82F6" stroke-width="1.8" filter="url(#shadow)"/>
+  <text x="732" y="172" text-anchor="middle" font-size="13" font-weight="700" fill="#1E3A8A">3. Route &amp; Model Checks</text>
+  <text x="732" y="191" text-anchor="middle" font-size="11.5" fill="#334155">common_pre_check() + pre_process()</text>
+
+  <rect x="889" y="148" width="243" height="58" rx="8" fill="#EFF6FF" stroke="#3B82F6" stroke-width="1.8" filter="url(#shadow)"/>
+  <text x="1010" y="172" text-anchor="middle" font-size="13" font-weight="700" fill="#1E3A8A">4. Dispatch Video Workflow</text>
+  <text x="1010" y="191" text-anchor="middle" font-size="11.5" fill="#334155">image_to_video.process(start_time)</text>
+
+  <line x1="293" y1="177" x2="325" y2="177" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="575" y1="177" x2="607" y2="177" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="857" y1="177" x2="889" y2="177" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <rect x="325" y="226" width="380" height="58" rx="8" fill="#FEF2F2" stroke="#DC2626" stroke-width="2" filter="url(#shadow)"/>
+  <text x="515" y="250" text-anchor="middle" font-size="13" font-weight="700" fill="#991B1B">5. analyse_video() [Redundant for Fixed Target]</text>
+  <text x="515" y="269" text-anchor="middle" font-size="11.5" fill="#7F1D1D">content_analyser scans target video on every run</text>
+
+  <rect x="750" y="226" width="382" height="58" rx="8" fill="#EFF6FF" stroke="#3B82F6" stroke-width="1.8" filter="url(#shadow)"/>
+  <text x="941" y="250" text-anchor="middle" font-size="13" font-weight="700" fill="#1E3A8A">6. clear() &amp; setup()</text>
+  <text x="941" y="269" text-anchor="middle" font-size="11.5" fill="#334155">Prepares temp directory for target video</text>
+
+  <path d="M 1010 206 L 1010 216 L 515 216 L 515 226" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="705" y1="255" x2="750" y2="255" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Stage 2: Frame Strategy -->
+  <rect x="28" y="318" width="1124" height="270" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+  <rect x="44" y="328" width="290" height="22" rx="6" fill="#E2E8F0"/>
+  <text x="54" y="343" font-size="11.5" font-weight="700" fill="#1E293B">STAGE 2 · WORKFLOW STRATEGY BRANCH</text>
+
+  <!-- Decision box -->
+  <rect x="445" y="352" width="290" height="44" rx="22" fill="#F1F5F9" stroke="#475569" stroke-width="2"/>
+  <text x="590" y="379" text-anchor="middle" font-size="13" font-weight="700" fill="#0F172A">workflow_strategy == 'disk' or 'memory'?</text>
+
+  <path d="M 941 284 L 941 374 L 735 374" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Disk branch -->
+  <rect x="48" y="422" width="525" height="150" rx="10" fill="#FFF5F5" stroke="#FCA5A5" stroke-width="1.5"/>
+  <text x="64" y="443" font-size="12" font-weight="700" fill="#991B1B">DISK PATH (High Disk I/O)</text>
+
+  <rect x="64" y="456" width="150" height="96" rx="8" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.8"/>
+  <text x="139" y="485" text-anchor="middle" font-size="12.5" font-weight="700" fill="#991B1B">extract_frames()</text>
+  <text x="139" y="505" text-anchor="middle" font-size="11" fill="#7F1D1D">FFmpeg writes</text>
+  <text x="139" y="520" text-anchor="middle" font-size="11" fill="#7F1D1D">~25,000 temp</text>
+  <text x="139" y="535" text-anchor="middle" font-size="11" fill="#7F1D1D">images to disk</text>
+
+  <rect x="235" y="456" width="160" height="96" rx="8" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.8"/>
+  <text x="315" y="485" text-anchor="middle" font-size="12.5" font-weight="700" fill="#991B1B">process_disk_frames</text>
+  <text x="315" y="505" text-anchor="middle" font-size="11" fill="#7F1D1D">ThreadPoolExecutor</text>
+  <text x="315" y="520" text-anchor="middle" font-size="11" fill="#7F1D1D">read → swap →</text>
+  <text x="315" y="535" text-anchor="middle" font-size="11" fill="#7F1D1D">write each frame</text>
+
+  <rect x="415" y="456" width="142" height="96" rx="8" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.8"/>
+  <text x="486" y="485" text-anchor="middle" font-size="12.5" font-weight="700" fill="#991B1B">merge_frames()</text>
+  <text x="486" y="505" text-anchor="middle" font-size="11" fill="#7F1D1D">FFmpeg reads all</text>
+  <text x="486" y="520" text-anchor="middle" font-size="11" fill="#7F1D1D">temp images &amp;</text>
+  <text x="486" y="535" text-anchor="middle" font-size="11" fill="#7F1D1D">encodes video</text>
+
+  <line x1="214" y1="504" x2="235" y2="504" stroke="#DC2626" stroke-width="1.8" marker-end="url(#arrow-red)"/>
+  <line x1="395" y1="504" x2="415" y2="504" stroke="#DC2626" stroke-width="1.8" marker-end="url(#arrow-red)"/>
+
+  <!-- Memory branch -->
+  <rect x="605" y="422" width="527" height="150" rx="10" fill="#F0F9FF" stroke="#93C5FD" stroke-width="1.5"/>
+  <text x="621" y="443" font-size="12" font-weight="700" fill="#1E3A8A">MEMORY PATH (Default: avoids temp frame PNGs)</text>
+
+  <rect x="621" y="456" width="235" height="96" rx="8" fill="#EFF6FF" stroke="#3B82F6" stroke-width="1.8"/>
+  <text x="738" y="485" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1E3A8A">process_memory_frames()</text>
+  <text x="738" y="505" text-anchor="middle" font-size="11" fill="#334155">ThreadPoolExecutor</text>
+  <text x="738" y="520" text-anchor="middle" font-size="11" fill="#334155">(execution_thread_count)</text>
+  <text x="738" y="535" text-anchor="middle" font-size="11" fill="#334155">queues all frame futures</text>
+
+  <rect x="880" y="456" width="235" height="96" rx="8" fill="#EFF6FF" stroke="#3B82F6" stroke-width="1.8"/>
+  <text x="997" y="485" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1E3A8A">process_memory_frame()</text>
+  <text x="997" y="505" text-anchor="middle" font-size="11" fill="#334155">decode → resize →</text>
+  <text x="997" y="520" text-anchor="middle" font-size="11" fill="#334155">process_temp_frame() →</text>
+  <text x="997" y="535" text-anchor="middle" font-size="11" fill="#334155">video_manager.write_video_frame</text>
+
+  <line x1="856" y1="504" x2="880" y2="504" stroke="#475569" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+  <path d="M 445 374 L 310 374 L 310 422" fill="none" stroke="#DC2626" stroke-width="2" marker-end="url(#arrow-red)"/>
+  <path d="M 735 374 L 868 374 L 868 422" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Stage 3: Finalization -->
+  <rect x="28" y="606" width="1124" height="134" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+  <rect x="44" y="616" width="250" height="22" rx="6" fill="#E2E8F0"/>
+  <text x="54" y="631" font-size="11.5" font-weight="700" fill="#1E293B">STAGE 3 · AUDIO &amp; FINALIZATION</text>
+
+  <rect x="48" y="650" width="335" height="66" rx="8" fill="#EFF6FF" stroke="#3B82F6" stroke-width="1.8" filter="url(#shadow)"/>
+  <text x="215" y="676" text-anchor="middle" font-size="13" font-weight="700" fill="#1E3A8A">7. processor.post_process()</text>
+  <text x="215" y="695" text-anchor="middle" font-size="11.5" fill="#334155">Clears caches &amp; inference pool (per memory strategy)</text>
+
+  <rect x="422" y="650" width="335" height="66" rx="8" fill="#EFF6FF" stroke="#3B82F6" stroke-width="1.8" filter="url(#shadow)"/>
+  <text x="589" y="676" text-anchor="middle" font-size="13" font-weight="700" fill="#1E3A8A">8. restore_audio()</text>
+  <text x="589" y="695" text-anchor="middle" font-size="11.5" fill="#334155">FFmpeg restores target video audio track</text>
+
+  <rect x="797" y="650" width="335" height="66" rx="8" fill="#EFF6FF" stroke="#3B82F6" stroke-width="1.8" filter="url(#shadow)"/>
+  <text x="964" y="676" text-anchor="middle" font-size="13" font-weight="700" fill="#1E3A8A">9. finalize_video() &amp; clear()</text>
+  <text x="964" y="695" text-anchor="middle" font-size="11.5" fill="#334155">Moves output to target path &amp; deletes temp dir</text>
+
+  <line x1="383" y1="683" x2="422" y2="683" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="757" y1="683" x2="797" y2="683" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <path d="M 310 572 L 310 590 L 215 590 L 215 650" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M 868 572 L 868 590 L 215 590 L 215 650" fill="none" stroke="#475569" stroke-width="2"/>
+</svg>

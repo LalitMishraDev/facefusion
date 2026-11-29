@@ -1,0 +1,130 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 860" width="1180" height="860" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+    </marker>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="110%">
+      <feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#0F172A" flood-opacity="0.06"/>
+    </filter>
+  </defs>
+
+  <rect width="1180" height="860" fill="#F8FAFC"/>
+
+  <!-- Header -->
+  <rect x="28" y="18" width="1124" height="72" rx="12" fill="#0F172A"/>
+  <text x="50" y="49" font-size="20" font-weight="700" fill="#FFFFFF">Target Optimised Pipeline — Fixed Source + Fixed Target Architecture</text>
+  <text x="50" y="72" font-size="12.5" fill="#CBD5E1">Goal: 30+ hrs → &lt; 15–60 min while fixing wobble (60%), cartoonish frames (10%), skin mismatch &amp; proportion distortion</text>
+
+  <!-- Legend -->
+  <rect x="770" y="34" width="14" height="14" rx="3" fill="#ECFDF5" stroke="#059669" stroke-width="2"/>
+  <text x="792" y="46" font-size="11.5" fill="#6EE7B7">Speed / Cache Win</text>
+  <rect x="935" y="34" width="14" height="14" rx="3" fill="#F5F3FF" stroke="#7C3AED" stroke-width="2"/>
+  <text x="957" y="46" font-size="11.5" fill="#DDD6FE">Visual Quality Fix</text>
+
+  <!-- PHASE 1: ONE-TIME PRECOMPUTATION -->
+  <rect x="28" y="106" width="1124" height="170" rx="12" fill="#FFFFFF" stroke="#059669" stroke-width="1.8"/>
+  <rect x="44" y="116" width="380" height="22" rx="6" fill="#D1FAE5"/>
+  <text x="54" y="131" font-size="11.5" font-weight="700" fill="#065F46">1. ONE-TIME PRECOMPUTATION &amp; BYPASS (RUNS ONCE, NOT PER FRAME)</text>
+
+  <rect x="48" y="150" width="335" height="106" rx="8" fill="#ECFDF5" stroke="#059669" stroke-width="2" filter="url(#shadow)"/>
+  <text x="215" y="176" text-anchor="middle" font-size="13" font-weight="700" fill="#065F46">FR-1: Fixed-Source Cache</text>
+  <text x="215" y="198" text-anchor="middle" font-size="11.5" fill="#064E3B">Extract source_face once in pre_process()</text>
+  <text x="215" y="216" text-anchor="middle" font-size="11.5" fill="#064E3B">Precompute &amp; cache source embedding / tensor</text>
+  <text x="215" y="236" text-anchor="middle" font-size="11" font-weight="700" fill="#059669">Eliminates 25,000× source extractions</text>
+
+  <rect x="418" y="150" width="350" height="106" rx="8" fill="#ECFDF5" stroke="#059669" stroke-width="2" filter="url(#shadow)"/>
+  <text x="593" y="176" text-anchor="middle" font-size="13" font-weight="700" fill="#065F46">FR-2 &amp; FR-7: Fixed-Target Manifest</text>
+  <text x="593" y="198" text-anchor="middle" font-size="11.5" fill="#064E3B">Detect/track target faces once &amp; save manifest</text>
+  <text x="593" y="216" text-anchor="middle" font-size="11.5" fill="#064E3B">Apply Kalman / EMA smoothing offline to landmarks</text>
+  <text x="593" y="236" text-anchor="middle" font-size="11" font-weight="700" fill="#7C3AED">Skips per-frame detection + fixes 60% wobble</text>
+
+  <rect x="803" y="150" width="329" height="106" rx="8" fill="#ECFDF5" stroke="#059669" stroke-width="2" filter="url(#shadow)"/>
+  <text x="967" y="176" text-anchor="middle" font-size="13" font-weight="700" fill="#065F46">FR-3 &amp; FR-5: Fast Mode &amp; Resident Models</text>
+  <text x="967" y="198" text-anchor="middle" font-size="11.5" fill="#064E3B">Skip analyse_video() &amp; unused audio checks</text>
+  <text x="967" y="216" text-anchor="middle" font-size="11.5" fill="#064E3B">Force CoreML / CUDA + video_memory = tolerant</text>
+  <text x="967" y="236" text-anchor="middle" font-size="11" font-weight="700" fill="#059669">Zero model reloads + hardware acceleration</text>
+
+  <line x1="383" y1="203" x2="418" y2="203" stroke="#059669" stroke-width="2" marker-end="url(#arrow-green)"/>
+  <line x1="768" y1="203" x2="803" y2="203" stroke="#059669" stroke-width="2" marker-end="url(#arrow-green)"/>
+
+  <!-- PHASE 2: FAST STREAMING & ACCELERATED SWAP -->
+  <rect x="28" y="294" width="1124" height="180" rx="12" fill="#FFFFFF" stroke="#3B82F6" stroke-width="1.6"/>
+  <rect x="44" y="304" width="390" height="22" rx="6" fill="#DBEAFE"/>
+  <text x="54" y="319" font-size="11.5" font-weight="700" fill="#1E3A8A">2. FAST STREAMING PIPELINE &amp; ACCELERATED INFERENCE</text>
+
+  <rect x="48" y="340" width="335" height="114" rx="8" fill="#EFF6FF" stroke="#3B82F6" stroke-width="1.8" filter="url(#shadow)"/>
+  <text x="215" y="366" text-anchor="middle" font-size="13" font-weight="700" fill="#1E3A8A">FR-4: Bounded Memory Stream</text>
+  <text x="215" y="388" text-anchor="middle" font-size="11.5" fill="#334155">Decode 360p frames into bounded queue</text>
+  <text x="215" y="406" text-anchor="middle" font-size="11.5" fill="#334155">No PNG disk extract/read/write roundtrips</text>
+  <text x="215" y="428" text-anchor="middle" font-size="11" font-weight="700" fill="#059669">Avoids 50,000+ temp disk image ops</text>
+
+  <rect x="418" y="340" width="350" height="114" rx="8" fill="#F5F3FF" stroke="#7C3AED" stroke-width="2" filter="url(#shadow)"/>
+  <text x="593" y="366" text-anchor="middle" font-size="13" font-weight="700" fill="#5B21B6">FR-7 &amp; FR-10: Stabilized Proportion Warp</text>
+  <text x="593" y="388" text-anchor="middle" font-size="11.5" fill="#4C1D95">Use smoothed landmarks/matrices from cache</text>
+  <text x="593" y="406" text-anchor="middle" font-size="11.5" fill="#4C1D95">Calibrate face_swapper_weight + 68-pt geometry</text>
+  <text x="593" y="428" text-anchor="middle" font-size="11" font-weight="700" fill="#7C3AED">Fixes wobble + keeps target eyes/nose/lips size</text>
+
+  <rect x="803" y="340" width="329" height="114" rx="8" fill="#ECFDF5" stroke="#059669" stroke-width="2" filter="url(#shadow)"/>
+  <text x="967" y="366" text-anchor="middle" font-size="13" font-weight="700" fill="#065F46">FR-5: Batched / Concurrent ONNX</text>
+  <text x="967" y="388" text-anchor="middle" font-size="11.5" fill="#064E3B">Relax semaphore lock where EP supports it</text>
+  <text x="967" y="406" text-anchor="middle" font-size="11.5" fill="#064E3B">Batch crops or overlap pre/post with GPU/NPU</text>
+  <text x="967" y="428" text-anchor="middle" font-size="11" font-weight="700" fill="#059669">Maximizes throughput on CoreML / CUDA</text>
+
+  <line x1="383" y1="397" x2="418" y2="397" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="768" y1="397" x2="803" y2="397" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M 967 256 L 967 278 L 215 278 L 215 340" fill="none" stroke="#059669" stroke-width="2" marker-end="url(#arrow-green)"/>
+
+  <!-- PHASE 3: QUALITY-PRESERVING PASTE-BACK -->
+  <rect x="28" y="492" width="1124" height="176" rx="12" fill="#FFFFFF" stroke="#7C3AED" stroke-width="1.8"/>
+  <rect x="44" y="502" width="420" height="22" rx="6" fill="#EDE9FE"/>
+  <text x="54" y="517" font-size="11.5" font-weight="700" fill="#5B21B6">3. FAST VISUAL QUALITY FIXES (TEXTURE, SKIN MATCH &amp; BLEND)</text>
+
+  <rect x="48" y="538" width="335" height="110" rx="8" fill="#F5F3FF" stroke="#7C3AED" stroke-width="2" filter="url(#shadow)"/>
+  <text x="215" y="564" text-anchor="middle" font-size="13" font-weight="700" fill="#5B21B6">FR-8: High-Freq Texture Transfer</text>
+  <text x="215" y="586" text-anchor="middle" font-size="11.5" fill="#4C1D95">Transfer subtle target skin grain/detail</text>
+  <text x="215" y="604" text-anchor="middle" font-size="11.5" fill="#4C1D95">+ motion-blur / extreme-pose attenuation</text>
+  <text x="215" y="626" text-anchor="middle" font-size="11" font-weight="700" fill="#7C3AED">Fixes 10% cartoonish look without heavy GAN</text>
+
+  <rect x="418" y="538" width="350" height="110" rx="8" fill="#F5F3FF" stroke="#7C3AED" stroke-width="2" filter="url(#shadow)"/>
+  <text x="593" y="564" text-anchor="middle" font-size="13" font-weight="700" fill="#5B21B6">FR-9: Fast LAB / Skin Color Match</text>
+  <text x="593" y="586" text-anchor="middle" font-size="11.5" fill="#4C1D95">Match swapped crop tone/luminance to target</text>
+  <text x="593" y="604" text-anchor="middle" font-size="11.5" fill="#4C1D95">inside paste_back() before alpha blend</text>
+  <text x="593" y="626" text-anchor="middle" font-size="11" font-weight="700" fill="#7C3AED">Fixes skin color mismatch seamlessly</text>
+
+  <rect x="803" y="538" width="329" height="110" rx="8" fill="#F5F3FF" stroke="#7C3AED" stroke-width="2" filter="url(#shadow)"/>
+  <text x="967" y="564" text-anchor="middle" font-size="13" font-weight="700" fill="#5B21B6">FR-7 &amp; FR-10: Feathered Mask Blend</text>
+  <text x="967" y="586" text-anchor="middle" font-size="11.5" fill="#4C1D95">Tuned face_mask_blur / padding / regions</text>
+  <text x="967" y="604" text-anchor="middle" font-size="11.5" fill="#4C1D95">+ optional light temporal crop smoothing</text>
+  <text x="967" y="626" text-anchor="middle" font-size="11" font-weight="700" fill="#7C3AED">Natural borders &amp; steady frame transitions</text>
+
+  <line x1="383" y1="593" x2="418" y2="593" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="768" y1="593" x2="803" y2="593" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M 967 454 L 967 478 L 215 478 L 215 538" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- PHASE 4: HARDWARE ENCODE, AUDIO COPY & VALIDATION -->
+  <rect x="28" y="686" width="1124" height="154" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+  <rect x="44" y="696" width="370" height="22" rx="6" fill="#E2E8F0"/>
+  <text x="54" y="711" font-size="11.5" font-weight="700" fill="#1E293B">4. HARDWARE ENCODE, AUDIO COPY &amp; BENCHMARKING</text>
+
+  <rect x="48" y="730" width="335" height="90" rx="8" fill="#ECFDF5" stroke="#059669" stroke-width="2" filter="url(#shadow)"/>
+  <text x="215" y="756" text-anchor="middle" font-size="13" font-weight="700" fill="#065F46">FR-4.2: Hardware FFmpeg Encode</text>
+  <text x="215" y="777" text-anchor="middle" font-size="11.5" fill="#064E3B">VideoToolbox (macOS) / NVENC + fast preset</text>
+  <text x="215" y="797" text-anchor="middle" font-size="11.5" fill="#064E3B">Direct audio stream copy (no re-encode)</text>
+
+  <rect x="418" y="730" width="350" height="90" rx="8" fill="#EFF6FF" stroke="#3B82F6" stroke-width="1.8" filter="url(#shadow)"/>
+  <text x="593" y="756" text-anchor="middle" font-size="13" font-weight="700" fill="#1E3A8A">FR-6.1 &amp; FR-6.2: Stage Profiling</text>
+  <text x="593" y="777" text-anchor="middle" font-size="11.5" fill="#334155">Per-stage FPS metrics on 30–60s trim slice</text>
+  <text x="593" y="797" text-anchor="middle" font-size="11.5" fill="#334155">Before/after visual parity verification</text>
+
+  <rect x="803" y="730" width="329" height="90" rx="8" fill="#EFF6FF" stroke="#3B82F6" stroke-width="1.8" filter="url(#shadow)"/>
+  <text x="967" y="756" text-anchor="middle" font-size="13" font-weight="700" fill="#1E3A8A">FR-6.3: Chunked Full Run</text>
+  <text x="967" y="777" text-anchor="middle" font-size="11.5" fill="#334155">Fault-tolerant 15-min segmented execution</text>
+  <text x="967" y="797" text-anchor="middle" font-size="11.5" fill="#334155">Target: &lt; 15–60 min with crisp, stable swap</text>
+
+  <line x1="383" y1="775" x2="418" y2="775" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="768" y1="775" x2="803" y2="775" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M 967 648 L 967 672 L 215 672 L 215 730" fill="none" stroke="#059669" stroke-width="2" marker-end="url(#arrow-green)"/>
+</svg>

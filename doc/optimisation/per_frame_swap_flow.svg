@@ -1,0 +1,130 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 860" width="1180" height="860" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#DC2626"/>
+    </marker>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="110%">
+      <feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#0F172A" flood-opacity="0.06"/>
+    </filter>
+  </defs>
+
+  <rect width="1180" height="860" fill="#F8FAFC"/>
+
+  <!-- Header -->
+  <rect x="28" y="18" width="1124" height="68" rx="12" fill="#0F172A"/>
+  <text x="50" y="48" font-size="20" font-weight="700" fill="#FFFFFF">Per-Frame face_swapper Execution &amp; ONNX Flow</text>
+  <text x="50" y="70" font-size="12.5" fill="#CBD5E1">Detailed frame-level steps inside workflows/core.py → face_swapper/core.py → face_selector.py → face_helper.py</text>
+
+  <!-- Step 1: Wrapper -->
+  <rect x="28" y="102" width="1124" height="122" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+  <rect x="44" y="112" width="330" height="22" rx="6" fill="#E2E8F0"/>
+  <text x="54" y="127" font-size="11.5" font-weight="700" fill="#1E293B">A. FRAME WRAPPER (workflows/core.py)</text>
+
+  <rect x="48" y="144" width="245" height="62" rx="8" fill="#EFF6FF" stroke="#3B82F6" stroke-width="1.8" filter="url(#shadow)"/>
+  <text x="170" y="169" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1E3A8A">process_temp_frame(N)</text>
+  <text x="170" y="188" text-anchor="middle" font-size="11" fill="#334155">Receives frame N &amp; target frames</text>
+
+  <rect x="325" y="144" width="275" height="62" rx="8" fill="#FEF2F2" stroke="#DC2626" stroke-width="2" filter="url(#shadow)"/>
+  <text x="462" y="169" text-anchor="middle" font-size="12.5" font-weight="700" fill="#991B1B">Read Static Source &amp; Ref</text>
+  <text x="462" y="188" text-anchor="middle" font-size="11" fill="#7F1D1D">read_static_images(source_paths) per frame</text>
+
+  <rect x="632" y="144" width="250" height="62" rx="8" fill="#EFF6FF" stroke="#3B82F6" stroke-width="1.8" filter="url(#shadow)"/>
+  <text x="757" y="169" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1E3A8A">Audio &amp; Mask Checks</text>
+  <text x="757" y="188" text-anchor="middle" font-size="11" fill="#334155">audio/voice frame + extract_vision_mask</text>
+
+  <rect x="914" y="144" width="218" height="62" rx="8" fill="#EFF6FF" stroke="#3B82F6" stroke-width="1.8" filter="url(#shadow)"/>
+  <text x="1023" y="169" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1E3A8A">process_frame(inputs)</text>
+  <text x="1023" y="188" text-anchor="middle" font-size="11" fill="#334155">Calls face_swapper module</text>
+
+  <line x1="293" y1="175" x2="325" y2="175" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="600" y1="175" x2="632" y2="175" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="882" y1="175" x2="914" y2="175" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Step 2: Source & Target Face Resolution -->
+  <rect x="28" y="242" width="1124" height="176" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+  <rect x="44" y="252" width="380" height="22" rx="6" fill="#FEE2E2"/>
+  <text x="54" y="267" font-size="11.5" font-weight="700" fill="#991B1B">B. SOURCE &amp; TARGET FACE RESOLUTION (PER FRAME)</text>
+
+  <rect x="48" y="286" width="465" height="112" rx="8" fill="#FEF2F2" stroke="#DC2626" stroke-width="2" filter="url(#shadow)"/>
+  <text x="280" y="313" text-anchor="middle" font-size="13" font-weight="700" fill="#991B1B">Source: extract_source_face(source_vision_frames)</text>
+  <text x="280" y="335" text-anchor="middle" font-size="11.5" fill="#7F1D1D">get_static_faces() + sort_faces_by_order('large-small')</text>
+  <text x="280" y="355" text-anchor="middle" font-size="11.5" fill="#7F1D1D">+ average_face_identity(source_faces)</text>
+  <text x="280" y="380" text-anchor="middle" font-size="11" font-weight="700" fill="#DC2626">Bottleneck: Re-executed on every frame despite fixed source</text>
+
+  <rect x="548" y="286" width="584" height="112" rx="8" fill="#FEF2F2" stroke="#DC2626" stroke-width="2" filter="url(#shadow)"/>
+  <text x="840" y="313" text-anchor="middle" font-size="13" font-weight="700" fill="#991B1B">Target: select_faces() (face_tracker_score defaults to 0.0)</text>
+  <text x="840" y="335" text-anchor="middle" font-size="11.5" fill="#7F1D1D">0.0 → get_static_faces() runs face_detector + face_landmarker (5/68)</text>
+  <text x="840" y="355" text-anchor="middle" font-size="11.5" fill="#7F1D1D">+ face_recognizer + face_classifier + mode filter (many / one / reference)</text>
+  <text x="840" y="380" text-anchor="middle" font-size="11" font-weight="700" fill="#D97706">No cross-frame tracking/smoothing → high cost + landmark jitter</text>
+
+  <path d="M 1023 206 L 1023 230 L 280 230 L 280 286" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M 1023 230 L 840 230 L 840 286" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Step 3: swap_face() & forward_swap_face() -->
+  <rect x="28" y="436" width="1124" height="252" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+  <rect x="44" y="446" width="380" height="22" rx="6" fill="#FEF3C7"/>
+  <text x="54" y="461" font-size="11.5" font-weight="700" fill="#92400E">C. SWAP &amp; ONNX INFERENCE (swap_face → forward_swap_face)</text>
+
+  <!-- Top row inside C -->
+  <rect x="48" y="480" width="335" height="72" rx="8" fill="#FFFBEB" stroke="#D97706" stroke-width="2" filter="url(#shadow)"/>
+  <text x="215" y="505" text-anchor="middle" font-size="12.5" font-weight="700" fill="#92400E">1. warp_face_by_face_landmark_5()</text>
+  <text x="215" y="524" text-anchor="middle" font-size="11" fill="#78350F">cv2.estimateAffinePartial2D (5 pts, unsmoothed)</text>
+  <text x="215" y="541" text-anchor="middle" font-size="11" font-weight="700" fill="#B45309">Defect: 60% Wobbly / Unstable alignment</text>
+
+  <rect x="415" y="480" width="345" height="72" rx="8" fill="#EFF6FF" stroke="#3B82F6" stroke-width="1.8" filter="url(#shadow)"/>
+  <text x="587" y="505" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1E3A8A">2. Crop Masks &amp; Pixel Boost</text>
+  <text x="587" y="524" text-anchor="middle" font-size="11" fill="#334155">create_box_mask / occlusion_mask</text>
+  <text x="587" y="541" text-anchor="middle" font-size="11" fill="#334155">implode_pixel_boost() → prepare_crop_frame()</text>
+
+  <rect x="792" y="480" width="340" height="72" rx="8" fill="#FEF2F2" stroke="#DC2626" stroke-width="2" filter="url(#shadow)"/>
+  <text x="962" y="505" text-anchor="middle" font-size="12.5" font-weight="700" fill="#991B1B">3. Prepare Source Tensor</text>
+  <text x="962" y="524" text-anchor="middle" font-size="11" fill="#7F1D1D">prepare_source_frame OR prepare_source_embedding</text>
+  <text x="962" y="541" text-anchor="middle" font-size="11" fill="#7F1D1D">+ balance_source_embedding() every frame</text>
+
+  <line x1="383" y1="516" x2="415" y2="516" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="760" y1="516" x2="792" y2="516" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Bottom row inside C -->
+  <rect x="48" y="590" width="335" height="78" rx="8" fill="#FEF2F2" stroke="#DC2626" stroke-width="2" filter="url(#shadow)"/>
+  <text x="215" y="616" text-anchor="middle" font-size="12.5" font-weight="700" fill="#991B1B">4. conditional_thread_semaphore()</text>
+  <text x="215" y="635" text-anchor="middle" font-size="11" fill="#7F1D1D">Serializes ONNX Runtime inference</text>
+  <text x="215" y="652" text-anchor="middle" font-size="11" fill="#7F1D1D">Runs 1 frame/tile at a time (no batching)</text>
+
+  <rect x="415" y="590" width="345" height="78" rx="8" fill="#FFFBEB" stroke="#D97706" stroke-width="2" filter="url(#shadow)"/>
+  <text x="587" y="616" text-anchor="middle" font-size="12.5" font-weight="700" fill="#92400E">5. face_swapper.run() [ONNX]</text>
+  <text x="587" y="635" text-anchor="middle" font-size="11" fill="#78350F">Generates crop with source eye/nose/lip sizes</text>
+  <text x="587" y="652" text-anchor="middle" font-size="11" font-weight="700" fill="#B45309">Defect: 10% Cartoonish on low-res/blurry frames</text>
+
+  <rect x="792" y="590" width="340" height="78" rx="8" fill="#EFF6FF" stroke="#3B82F6" stroke-width="1.8" filter="url(#shadow)"/>
+  <text x="962" y="616" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1E3A8A">6. normalize &amp; explode_pixel_boost()</text>
+  <text x="962" y="635" text-anchor="middle" font-size="11" fill="#334155">Optional area/region masks</text>
+  <text x="962" y="652" text-anchor="middle" font-size="11" fill="#334155">numpy.minimum.reduce(crop_masks).clip(0, 1)</text>
+
+  <path d="M 962 552 L 962 570 L 215 570 L 215 590" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="383" y1="629" x2="415" y2="629" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="760" y1="629" x2="792" y2="629" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <path d="M 280 398 L 280 418 L 215 418 L 215 480" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M 840 398 L 840 418 L 215 418" fill="none" stroke="#475569" stroke-width="2"/>
+
+  <!-- Step 4: Paste Back & Output -->
+  <rect x="28" y="706" width="1124" height="134" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+  <rect x="44" y="716" width="290" height="22" rx="6" fill="#E2E8F0"/>
+  <text x="54" y="731" font-size="11.5" font-weight="700" fill="#1E293B">D. PASTE-BACK &amp; OUTPUT MERGE</text>
+
+  <rect x="48" y="750" width="665" height="72" rx="8" fill="#FFFBEB" stroke="#D97706" stroke-width="2" filter="url(#shadow)"/>
+  <text x="380" y="776" text-anchor="middle" font-size="13" font-weight="700" fill="#92400E">7. paste_back() — Raw Alpha Blend (face_helper.py)</text>
+  <text x="380" y="796" text-anchor="middle" font-size="11.5" fill="#78350F">invertAffineTransform + warpAffine + paste * (1 - mask) + crop * mask</text>
+  <text x="380" y="813" text-anchor="middle" font-size="11" font-weight="700" fill="#B45309">Defects: NO skin color/tone transfer + overwrites eye/nose/lip proportions</text>
+
+  <rect x="748" y="750" width="384" height="72" rx="8" fill="#EFF6FF" stroke="#3B82F6" stroke-width="1.8" filter="url(#shadow)"/>
+  <text x="940" y="776" text-anchor="middle" font-size="13" font-weight="700" fill="#1E3A8A">8. conditional_merge_vision_mask()</text>
+  <text x="940" y="796" text-anchor="middle" font-size="11.5" fill="#334155">Returns swapped Frame N to video writer / disk</text>
+  <text x="940" y="813" text-anchor="middle" font-size="11" fill="#475569">Repeats from Step A for Frame N+1</text>
+
+  <line x1="713" y1="786" x2="748" y2="786" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M 962 668 L 962 696 L 380 696 L 380 750" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+</svg>

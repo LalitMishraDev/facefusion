@@ -1,0 +1,151 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 620" width="1120" height="620" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="115%">
+      <feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#0f172a" flood-opacity="0.08"/>
+    </filter>
+  </defs>
+
+  <rect width="1120" height="620" fill="#F8FAFC" rx="12"/>
+
+  <!-- Header -->
+  <rect x="20" y="16" width="1080" height="58" rx="10" fill="#0F172A"/>
+  <text x="42" y="42" fill="#F8FAFC" font-size="18" font-weight="700">Fixed-Pair Apple M1 CoreML Pipeline — Implemented Architecture &amp; Measured Timings</text>
+  <text x="42" y="62" fill="#94A3B8" font-size="12">Baseline 30+ hours → 30.7 min full encode (hyperswap_1a_256, CoreML MLProgram+ALL, VideoToolbox + AAC copy, 28,388 frames)</text>
+
+  <!-- Stage 1: One-time precompute -->
+  <rect x="24" y="92" width="1072" height="128" rx="10" fill="#ECFDF5" stroke="#059669" stroke-width="1.8"/>
+  <text x="40" y="114" fill="#065F46" font-size="13" font-weight="700">1. ONE-TIME PRECOMPUTE &amp; CACHING (Cached in data/cache/ — Never Repeated on Re-runs)</text>
+
+  <g filter="url(#shadow)">
+    <rect x="40" y="128" width="225" height="76" rx="8" fill="#FFFFFF" stroke="#10B981" stroke-width="1.5"/>
+    <text x="52" y="148" fill="#065F46" font-size="12.5" font-weight="700">A1: Identity Pack (1.6 s)</text>
+    <text x="52" y="166" fill="#334155" font-size="11">source_face.npz (628×855)</text>
+    <text x="52" y="182" fill="#334155" font-size="11">reference_face.npz + SHA-256</text>
+    <text x="52" y="196" fill="#059669" font-size="10.5" font-weight="600">Pre-balanced embedding (w=0.65)</text>
+  </g>
+
+  <g filter="url(#shadow)">
+    <rect x="305" y="128" width="235" height="76" rx="8" fill="#FFFFFF" stroke="#10B981" stroke-width="1.5"/>
+    <text x="317" y="148" fill="#065F46" font-size="12.5" font-weight="700">A2: Presence Scan (14.4 min)</text>
+    <text x="317" y="166" fill="#334155" font-size="11">All 28,388 frames @ 32.8 fps</text>
+    <text x="317" y="182" fill="#334155" font-size="11">yolo_face + arcface vs reference</text>
+    <text x="317" y="196" fill="#059669" font-size="10.5" font-weight="600">Logs data/analysis/reference_frames.jsonl</text>
+  </g>
+
+  <g filter="url(#shadow)">
+    <rect x="580" y="128" width="235" height="76" rx="8" fill="#FFFFFF" stroke="#10B981" stroke-width="1.5"/>
+    <text x="592" y="148" fill="#065F46" font-size="12.5" font-weight="700">A3: Shot List &amp; Sheet (7.2 s)</text>
+    <text x="592" y="166" fill="#334155" font-size="11">d &lt;= 0.30, bridge &lt;= 8, expand ±2</text>
+    <text x="592" y="182" fill="#334155" font-size="11">14,703 included (51.8%, 145 ranges)</text>
+    <text x="592" y="196" fill="#059669" font-size="10.5" font-weight="600">13,685 skipped passthrough (48.2%)</text>
+  </g>
+
+  <g filter="url(#shadow)">
+    <rect x="855" y="128" width="225" height="76" rx="8" fill="#FFFFFF" stroke="#10B981" stroke-width="1.5"/>
+    <text x="867" y="148" fill="#065F46" font-size="12.5" font-weight="700">A4: Geometry Pack (8.0 min)</text>
+    <text x="867" y="166" fill="#334155" font-size="11">14,703 included frames @ 30.5 fps</text>
+    <text x="867" y="182" fill="#334155" font-size="11">Cut-split + zero-phase One-Euro</text>
+    <text x="867" y="196" fill="#059669" font-size="10.5" font-weight="600">Saved: geometry_pack.npz</text>
+  </g>
+
+  <line x1="265" y1="166" x2="302" y2="166" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="540" y1="166" x2="577" y2="166" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="815" y1="166" x2="852" y2="166" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Stage 2: Step C Single-Pass Encode -->
+  <rect x="24" y="242" width="1072" height="196" rx="10" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.8"/>
+  <text x="40" y="264" fill="#1E3A8A" font-size="13" font-weight="700">2. STEP C — SINGLE-PASS BOUNDED-QUEUE ENCODE (30.7 min total · 15.4 fps overall · 4× 7,500-frame checkpoints)</text>
+
+  <g filter="url(#shadow)">
+    <rect x="40" y="286" width="175" height="126" rx="8" fill="#FFFFFF" stroke="#3B82F6" stroke-width="1.5"/>
+    <text x="52" y="308" fill="#1E3A8A" font-size="12.5" font-weight="700">VideoToolbox Decode</text>
+    <text x="52" y="328" fill="#334155" font-size="11">640×360 BGR24 pipe</text>
+    <text x="52" y="344" fill="#334155" font-size="11">-fps_mode passthrough</text>
+    <text x="52" y="360" fill="#334155" font-size="11">Queue depth: 12 frames</text>
+    <text x="52" y="380" fill="#2563EB" font-size="11" font-weight="700">~1,770 fps (11.8 s total)</text>
+    <text x="52" y="398" fill="#64748B" font-size="10">Zero temp PNG files</text>
+  </g>
+
+  <!-- Decision box -->
+  <g filter="url(#shadow)">
+    <rect x="245" y="314" width="130" height="70" rx="8" fill="#FEF3C7" stroke="#D97706" stroke-width="1.5"/>
+    <text x="260" y="338" fill="#92400E" font-size="12" font-weight="700">Frame in Pack?</text>
+    <text x="260" y="356" fill="#78350F" font-size="10.5">Yes: 14,703 (51.8%)</text>
+    <text x="260" y="372" fill="#78350F" font-size="10.5">No:  13,685 (48.2%)</text>
+  </g>
+
+  <!-- Included branch (top) -->
+  <g filter="url(#shadow)">
+    <rect x="415" y="280" width="215" height="84" rx="8" fill="#FFFFFF" stroke="#7C3AED" stroke-width="1.6"/>
+    <text x="427" y="300" fill="#5B21B6" font-size="12" font-weight="700">CoreML MLProgram + ALL (ANE)</text>
+    <text x="427" y="318" fill="#334155" font-size="11">hyperswap_1a_256 (256×256): 68.7 ms</text>
+    <text x="427" y="334" fill="#334155" font-size="11">xseg_1 occlusion + 68-pt hull: 48.8 ms</text>
+    <text x="427" y="352" fill="#7C3AED" font-size="10.5" font-weight="600">~2× faster than FF CPUAndGPU default</text>
+  </g>
+
+  <g filter="url(#shadow)">
+    <rect x="660" y="280" width="205" height="84" rx="8" fill="#FFFFFF" stroke="#7C3AED" stroke-width="1.6"/>
+    <text x="672" y="300" fill="#5B21B6" font-size="12" font-weight="700">Color &amp; Paste (3.4 ms)</text>
+    <text x="672" y="318" fill="#334155" font-size="11">Split LAB: L=0.65, ab=0.30</text>
+    <text x="672" y="334" fill="#334155" font-size="11">Target HF detail = 0.0 (no bleed)</text>
+    <text x="672" y="352" fill="#7C3AED" font-size="10.5" font-weight="600">Total compute: ~121 ms (8.0 fps)</text>
+  </g>
+
+  <!-- Passthrough branch (bottom) -->
+  <g filter="url(#shadow)">
+    <rect x="415" y="378" width="450" height="44" rx="8" fill="#F1F5F9" stroke="#64748B" stroke-width="1.4" stroke-dasharray="5,3"/>
+    <text x="435" y="405" fill="#334155" font-size="12" font-weight="600">Passthrough (13,685 absent frames): Original decoded frame forwarded unchanged (~0 ms swap)</text>
+  </g>
+
+  <!-- Encoder box -->
+  <g filter="url(#shadow)">
+    <rect x="895" y="286" width="185" height="126" rx="8" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.6"/>
+    <text x="907" y="308" fill="#1E3A8A" font-size="12.5" font-weight="700">VideoToolbox Encode</text>
+    <text x="907" y="328" fill="#334155" font-size="11">h264_videotoolbox 1800k</text>
+    <text x="907" y="344" fill="#334155" font-size="11">Concat 4 chunks (-c copy)</text>
+    <text x="907" y="360" fill="#334155" font-size="11">Original AAC stream copy</text>
+    <text x="907" y="380" fill="#059669" font-size="11" font-weight="700">data/output/final_swapped.mp4</text>
+    <text x="907" y="398" fill="#64748B" font-size="10">212 MB · 947.2 s · synced audio</text>
+  </g>
+
+  <line x1="215" y1="349" x2="242" y2="349" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M 375 335 L 395 335 L 395 322 L 412 322" fill="none" stroke="#7C3AED" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M 375 365 L 395 365 L 395 400 L 412 400" fill="none" stroke="#64748B" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="630" y1="322" x2="657" y2="322" stroke="#7C3AED" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M 865 322 L 880 322 L 880 335 L 892 335" fill="none" stroke="#2563EB" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M 865 400 L 880 400 L 880 365 L 892 365" fill="none" stroke="#64748B" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Stage 3: Summary comparison of 3 approaches -->
+  <rect x="24" y="456" width="1072" height="146" rx="10" fill="#FFFBEB" stroke="#D97706" stroke-width="1.6"/>
+  <text x="40" y="478" fill="#92400E" font-size="13" font-weight="700">3. RECORDED EXPERIMENTS — THREE APPROACHES EVALUATED</text>
+
+  <g filter="url(#shadow)">
+    <rect x="40" y="492" width="336" height="96" rx="8" fill="#ECFDF5" stroke="#059669" stroke-width="2"/>
+    <text x="52" y="512" fill="#065F46" font-size="12.5" font-weight="700">Approach 1 (v1 — SELECTED &amp; COMMITTED)</text>
+    <text x="52" y="530" fill="#334155" font-size="11">hyperswap_1a_256 + xseg_1 + 68-pt hull + LAB(0.65/0.30)</text>
+    <text x="52" y="546" fill="#334155" font-size="11">One-Euro (1.2 / 0.02) · Full 15m47s: 30.7 min (8.0 fps)</text>
+    <text x="52" y="564" fill="#059669" font-size="10.5" font-weight="600">Best overall: ~90% stable, clean kissing separation,</text>
+    <text x="52" y="578" fill="#B45309" font-size="10.5">Remaining ~10%: occasional wobble/ghosting on side angles</text>
+  </g>
+
+  <g filter="url(#shadow)">
+    <rect x="392" y="492" width="336" height="96" rx="8" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.5"/>
+    <text x="404" y="512" fill="#991B1B" font-size="12.5" font-weight="700">Approach 2 (v2 — REJECTED)</text>
+    <text x="404" y="530" fill="#334155" font-size="11">No xseg_1 (68-pt hull only), no atten, One-Euro beta=0.08</text>
+    <text x="404" y="546" fill="#334155" font-size="11">lm_score &gt;= 0.35 · Speed: 13.8 fps (~18 min proj.)</text>
+    <text x="404" y="564" fill="#DC2626" font-size="10.5" font-weight="600">Worse quality: faces merged/diluted during kissing,</text>
+    <text x="404" y="578" fill="#DC2626" font-size="10.5">higher beta + lower lm_score reduced stability</text>
+  </g>
+
+  <g filter="url(#shadow)">
+    <rect x="744" y="492" width="336" height="96" rx="8" fill="#FFF7ED" stroke="#EA580C" stroke-width="1.5"/>
+    <text x="756" y="512" fill="#9A3412" font-size="12.5" font-weight="700">Approach 3 (v3 — REJECTED)</text>
+    <text x="756" y="530" fill="#334155" font-size="11">box + xseg_1 (no 68-pt hull), no atten, &lt;25% occ skip</text>
+    <text x="756" y="546" fill="#334155" font-size="11">One-Euro (1.2 / 0.02), lm_score &gt; 0.50 · 8.5 fps compute</text>
+    <text x="756" y="564" fill="#EA580C" font-size="10.5" font-weight="600">Same residual kissing/overlap issues on 14763..15212;</text>
+    <text x="756" y="578" fill="#64748B" font-size="10.5">not worth further iteration — locked on v1 baseline</text>
+  </g>
+</svg>
